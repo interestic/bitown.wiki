@@ -39,12 +39,12 @@ flowchart TD
 
 | 判断 | 理由 |
 |------|------|
-| **Lightsail 1 台** | $5/月。Go + PG + Redis が 1 GB で余裕。書き込みは 1 都市 1 日数件 |
-| **Go** | 学習したい + シングルバイナリで `scp` デプロイが楽 + メモリ効率 |
-| **PostgreSQL（Lightsail 内蔵）** | Aurora Serverless は $15〜で過剰。自前なら追加コスト $0 |
-| **Valkey（Redis 互換）** | 日次ハッシュの KV + ランキングキャッシュだけ。外部サービス不要 |
-| **Supabase Free** | Auth（OAuth）だけ借りる。DB は使わない |
-| **CloudFront** | バッジ・OG 画像のキャッシュで Lightsail のトラフィック上限を回避 |
+| **Lightsail 1 台** | $5/月。Go + PG + Redis が 1 GB で余裕。書き込みは 1 都市 1 日数件。Docker 不要でメモリ効率が高い |
+| **Go** | シングルバイナリで `scp` デプロイが完結する。メモリフットプリントが小さく Lightsail $5 プランに収まる。標準ライブラリが充実しており外部フレームワーク依存を最小化できる |
+| **PostgreSQL（Lightsail 内蔵）** | Aurora Serverless は $15〜で予算超過。Lightsail インスタンス上に直接インストールすれば追加コスト $0 |
+| **Valkey（Redis 互換）** | 日次ハッシュの KV + ランキングキャッシュのみ。外部マネージドサービス不要で構成をシンプルに保てる |
+| **Supabase Free** | OAuth + JWT 発行だけ借り、DB は自前 PostgreSQL を正本とする。Free プランで 50,000 MAU まで対応 |
+| **CloudFront** | バッジ・OG 画像を CDN でキャッシュし、Lightsail の 2 TB/月転送上限内に収める |
 
 ---
 
