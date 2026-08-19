@@ -2,28 +2,35 @@
 
 ## 全体構成
 
-```
-訪問者（ブログ / GitHub README / 都市ページ）
-       │ iframe embed / <img> badge      │ 都市ページ
-       ▼                                 ▼
-┌─────────────────────────────────────────────┐
-│            CloudFront（CDN）                 │
-│  - バッジ SVG / OG 画像: TTL 2h             │
-│  - 静的アセット（JS/CSS/スプライト）: 長期  │
-│  - Next.js 静的出力: S3 Origin              │
-└────────────────────┬────────────────────────┘
-                     │ API miss
-                     ▼
-┌─────────────────────────────────────────────┐
-│        Lightsail インスタンス × 1            │
-│        ($5/月 · 1 vCPU · 1 GB RAM)          │
-│                                              │
-│  Go API :8080  PostgreSQL 16  Valkey 8       │
-│  (systemd)     (apt)          (apt)          │
-│  Caddy（リバースプロキシ + TLS）             │
-└─────────────────────────────────────────────┘
+```mermaid
+flowchart TD
+    subgraph Visitors["訪問者"]
+        Blog["ブログ / 個人サイト\n(iframe embed)"]
+        README["GitHub README\n(&lt;img&gt; badge)"]
+        CityPage["都市ページ"]
+    end
 
-認証: Supabase Auth (Free) — JWT 検証のみ Go 側で実施
+    subgraph CDN["CloudFront (CDN)"]
+        CF["バッジ SVG / OG 画像: TTL 2h\n静的アセット: 長期\nNext.js 静的出力 ← S3"]
+    end
+
+    subgraph Lightsail["Lightsail $5/月 (Ubuntu 24.04)"]
+        Caddy["Caddy\nリバースプロキシ + TLS"]
+        GoAPI["Go API :8080\n(systemd)"]
+        PG["PostgreSQL 16\n(apt)"]
+        Valkey["Valkey 8\n(apt, Redis 互換)"]
+    end
+
+    Auth["Supabase Auth (Free)\nJWT 検証のみ"]
+
+    Blog -->|"iframe"| CF
+    README -->|"&lt;img&gt;"| CF
+    CityPage --> CF
+    CF -->|"API miss"| Caddy
+    Caddy --> GoAPI
+    GoAPI --> PG
+    GoAPI --> Valkey
+    GoAPI -.->|"JWT 検証"| Auth
 ```
 
 ---
@@ -85,14 +92,28 @@ bitown/
 
 ## visites の処理フロー
 
-```
-ウィジェット内でクリック
-  → POST /api/cities/{slug}/support  {"sector": "pop"}
-    → Redis SETNX "visit:{date}:{city}:{hash(salt+IP+UA)}"  TTL=翌UTC0時まで
-        すでに存在 → 409
-        SET 成功  → UPDATE cities SET pop = pop + 1
-                  → INSERT INTO visites_log
-                  → 200 + 新しい都市ステート
+```mermaid
+sequenceDiagram
+    actor V as 訪問者
+    participant W as ウィジェット
+    participant API as Go API
+    participant Redis as Valkey (Redis)
+    participant DB as PostgreSQL
+
+    V->>W: 街をクリック
+    W->>API: POST /api/cities/{slug}/support<br/>{"sector": "pop"}
+    API->>Redis: SETNX visit:{date}:{city}:{hash}<br/>TTL = 翌UTC 0:00 まで
+    alt すでに存在（当日済み）
+        Redis-->>API: 0 (already set)
+        API-->>W: 409 already voted today
+    else 新規
+        Redis-->>API: 1 (set ok)
+        API->>DB: UPDATE cities SET pop = pop + 1
+        API->>DB: INSERT INTO visites_log
+        DB-->>API: ok
+        API-->>W: 200 + 新しい都市ステート
+        W-->>V: アニメーション + pop 更新
+    end
 ```
 
 ユニークキーは `SHA-256(IP + UA + 日付 + サーバーサイドシークレット)` のハッシュのみ保存。生 IP は保存しない。

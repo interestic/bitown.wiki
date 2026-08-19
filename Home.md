@@ -39,3 +39,20 @@ make up
 
 API: http://localhost:8080  
 ヘルスチェック: http://localhost:8080/api/health
+
+---
+
+## 仕組み
+
+```mermaid
+flowchart LR
+    Owner["街のオーナー"] -->|"埋め込みコードを\nブログに設置"| Blog["ブログ / サイト"]
+    Visitor["訪問者"] -->|"1日1回\n街をクリック"| Widget["埋め込みウィジェット"]
+    Visitor --> CityPage["都市ページ"]
+    Widget --> API["都市 API"]
+    CityPage --> API
+    API --> Render["アイソメレンダラ"]
+    API --> Rank["ランキング"]
+    Render --> Widget
+    Render --> CityPage
+```
