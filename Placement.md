@@ -37,7 +37,7 @@
 | curb | 道路 8 近傍 → 建物なし（木のみ可。畑カバー上は不可） |
 | スクエア | `sqPop ≤ 0` skip / `≥ 200` でスクエア 1 lot / それ以外は 4 ミニ分割 |
 | ミニ | `≥ 20` → 1 lot / else 2×2 / `< 3` → hut residential |
-| Peon clip | 島外不可。`snapPeonOnePerPlate`（plate 1 建物、**plate 中央寄りの** anchor へ寄せて隣 plate 足の密着を防ぐ） |
+| Peon clip | 島外不可。家の足は **Game.hx `genMiniSquare` の象限＋2×2**（小ダイアモンドあたり最大 4）。プレート中央へスナップしない（#116） |
 | 畑カバー | 建物のあと `markFarmLots` → `expandFarmMargins` → `lotFarm`（全面畑スクエア／ミニ畑があるスクエアの空き＋縁） |
 | 公園 | `parkN = env/40`（上限 `len(inner)/3`）。**空き芝**へ `TagTree`（畑カバー外） |
 | 木散布 | 空き + 芝上面。確率 `env/2`（curb は `env*3/2`）、cap **750**/1000。畑セルは対象外 |
@@ -87,7 +87,7 @@
 | 制約 | 内容 |
 |------|------|
 | 道路セルに建物なし | `cellRoad` は lot 候補外 |
-| Peon | plate あたり最大 1 建物。足は plate 中央寄り |
+| Peon / Townzzy | 台座 4 分割。空きミニ→畑、密度ミニ→2×2 で 1〜4 軒。十字道は arterial 時 `scoreRoad>6`（[[Roads]]） |
 | 公園は建物を減らす | `env` で公園枠が増えると同 pop の建物枠が減りうる |
 | 木は建物プールに混ぜない | `TagTree` 専用経路 |
 | 木は畑の上に乗せない | `lotFarm` と `lotPark` は排他。近傍クリア＋デコ無し畑フレーム |
