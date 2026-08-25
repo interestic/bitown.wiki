@@ -37,7 +37,7 @@
 | curb | 道路 8 近傍 → 建物なし（木のみ可。畑カバー上は不可） |
 | スクエア | `sqPop ≤ 0` skip / `≥ 200` でスクエア 1 lot / それ以外は 4 ミニ分割 |
 | ミニ | `≥ 20` → 1 lot / else 2×2 / `< 3` → hut residential |
-| Peon clip | 島外不可。家の足は **Game.hx `genMiniSquare` の象限＋2×2**（小ダイアモンドあたり最大 4）。プレート中央へスナップしない（#116） |
+| Peon clip | 島外不可＋芝上面のみ。家の足は **Game.hx `genMiniSquare` の象限＋2×2**（最大 4/ミニ）。中央スナップなし（#116）。同一フォルダ避けは peon chebyshev≤2（#114） |
 | 畑カバー | 建物のあと `markFarmLots` → `expandFarmMargins` → `lotFarm`（全面畑スクエア／ミニ畑があるスクエアの空き＋縁） |
 | 公園 | `parkN = env/40`（上限 `len(inner)/3`）。**空き芝**へ `TagTree`（畑カバー外） |
 | 木散布 | 空き + 芝上面。確率 `env/2`（curb は `env*3/2`）、cap **750**/1000。畑セルは対象外 |
