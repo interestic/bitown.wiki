@@ -37,12 +37,20 @@ make up
 | `make build` | Go バイナリをローカルビルド（linux/amd64） |
 | `make test` | Go テスト実行 |
 | `make lint` | golangci-lint 実行 |
-| `make seed` | テスト用都市データを投入 |
+| `make seed` | `testcity1`〜`testcity10` を一括作成（レイアウト比較用） |
 | `make health` | ヘルスチェック |
 | `make city-create` | テスト都市を作成 |
-| `make city-get` | テスト都市を取得 |
+| `make city-get` | 既定 slug（`TEST_SLUG=testcity1`）を取得 |
 | `make city-support` | pop に visites を送る |
 | `make badge` | SVG バッジを取得して表示 |
+
+`make seed` は同一育成パラメータで **slug 違いの地図**を見比べるための都市を用意する。レイアウト乱数はパスの `{slug}` 由来で、クエリの `?slug=` は効かない。
+
+```bash
+# 例: 同じ pop/ind/… で testcity1 と testcity2 を比較（DEBUG_MODE=true）
+open "http://localhost:8080/api/cities/testcity1/map.png?pop=40&ind=130&com=150&env=110&sec=100"
+open "http://localhost:8080/api/cities/testcity2/map.png?pop=40&ind=130&com=150&env=110&sec=100"
+```
 
 ---
 
@@ -51,10 +59,9 @@ make up
 Next.js は Docker 外で直接起動することを推奨（HMR が速い）。
 
 ```bash
-cd web
-npm ci
-npm run dev
+make frontend-dev
 # → http://localhost:3000
+# → http://localhost:3000/cities/testcity1
 ```
 
 ---

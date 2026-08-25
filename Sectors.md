@@ -79,7 +79,8 @@
 GET /api/cities/{slug}/map.png?pop=460&ind=130&com=150&env=110&sec=100
 ```
 
-クエリでセクターを一時上書き。応答は `Cache-Control: no-store` と `X-Bitown-Map-Debug: 1`。
+クエリでセクターを一時上書き。応答は `Cache-Control: no-store` と `X-Bitown-Map-Debug: 1`。  
+シードはパスの `{slug}`（[[API-Reference]] / [[Local-Dev]]）。
 
 本番では無効。
 

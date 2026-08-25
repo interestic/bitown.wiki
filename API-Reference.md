@@ -168,6 +168,8 @@ GET /api/cities/:slug/map.png?pop=460&ind=130&com=150&env=110&sec=100&tra=0
 |--------|------|
 | `pop` `ind` `tra` `sec` `env` `com` | セクター一時上書き |
 
+レイアウト乱数のシードは **パスの `:slug`**（クエリに `slug=` を付けても無視される）。同一パラメータで別レイアウトを見るときは別都市（例: `testcity1` / `testcity2`）を使う。`make seed` で 1〜10 を用意できる（[[Local-Dev]]）。
+
 デバッグ時は `Cache-Control: no-store` と `X-Bitown-Map-Debug: 1`。本番では無視される。
 
 ---

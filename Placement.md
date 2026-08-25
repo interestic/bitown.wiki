@@ -37,10 +37,11 @@
 | curb | 道路 8 近傍 → 建物なし（木のみ可。畑カバー上は不可） |
 | スクエア | `sqPop ≤ 0` skip / `≥ 200` でスクエア 1 lot / それ以外は 4 ミニ分割 |
 | ミニ | `≥ 20` → 1 lot / else 2×2 / `< 3` → hut residential |
-| Peon clip | 島外不可。`snapPeonOnePerPlate`（plate 1 建物、anchor へ寄せ） |
-| 畑カバー | 建物のあと `markFarmLots` → `lotFarm`（全面畑スクエア／ミニ畑があるスクエアの空きセル＋縁 1 セル） |
+| Peon clip | 島外不可。`snapPeonOnePerPlate`（plate 1 建物、**plate 中央寄りの** anchor へ寄せて隣 plate 足の密着を防ぐ） |
+| 畑カバー | 建物のあと `markFarmLots` → `expandFarmMargins` → `lotFarm`（全面畑スクエア／ミニ畑があるスクエアの空き＋縁） |
 | 公園 | `parkN = env/40`（上限 `len(inner)/3`）。**空き芝**へ `TagTree`（畑カバー外） |
 | 木散布 | 空き + 芝上面。確率 `env/2`（curb は `env*3/2`）、cap **750**/1000。畑セルは対象外 |
+| 後処理 | `clearParksOffGrass` → `clearParksNearFarms`（畑 chebyshev≤1 の公園を落とし、樹冠のはみ出しを抑える） |
 
 ---
 
@@ -74,10 +75,10 @@
 |------|------|
 | ゲート | `pop ≥ 3` |
 | タイミング | dalle のあと、道路・建物の前 |
-| Arterial / Peon | 密度あり空きミニ → `DefineSprite_521` 1–5 + `503/1`。密度 0 フリンジ → `DefineSprite_401` 1–6 |
+| Arterial / Peon | 密度あり空きミニ → `DefineSprite_521` 1–4 + `503/1`（**521/5 は除外**: 小屋・木が絵に焼き付いている）。密度 0 フリンジ → `DefineSprite_401` 2–6（**401/1 除外**: 同様） |
 | カタログタグ | どちらも **`ground`**（建物プール外） |
-| リフト | peon big は `farmGrassLift = 20` |
-| **木との排他** | Game.hx どおり畑 XOR 木。`lotFarm` カバー上に公園・散布木を置かない。木は空き芝のみ |
+| リフト | peon の畑・木は `farmGrassLift = 20`（芝上面に揃える） |
+| **木との排他** | Game.hx どおり畑 XOR 木。`lotFarm` 上に公園・散布木を置かない。配置後も畑近傍の公園を落とす |
 
 ---
 
@@ -86,10 +87,10 @@
 | 制約 | 内容 |
 |------|------|
 | 道路セルに建物なし | `cellRoad` は lot 候補外 |
-| Peon | plate あたり最大 1 建物 |
+| Peon | plate あたり最大 1 建物。足は plate 中央寄り |
 | 公園は建物を減らす | `env` で公園枠が増えると同 pop の建物枠が減りうる |
 | 木は建物プールに混ぜない | `TagTree` 専用経路 |
-| 木は畑の上に乗せない | `lotFarm` と `lotPark` は排他（#110） |
+| 木は畑の上に乗せない | `lotFarm` と `lotPark` は排他。近傍クリア＋デコ無し畑フレーム |
 
 ---
 
@@ -100,3 +101,4 @@
 | 密度 | `api/internal/render/density.go` |
 | ゾーン / ロット | `api/internal/render/zone.go`, `zone_density.go` |
 | 畑 | `api/internal/render/map_farm.go` |
+| peon anchor | `api/internal/render/map_ground.go` |

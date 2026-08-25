@@ -35,7 +35,7 @@ Flash 側の仮想格子は `SIDE=30`（300×300 ミニセル）。密度はそ�
 
 | モード | 条件 | 見た目 |
 |--------|------|--------|
-| **Peon** | `tra == 0` かつ `pop < 80` | 道路なし。中央 dalle 島。plate あたり建物 1。密度隣接地ルールの champs（カーペットしない） |
+| **Peon** | `tra == 0` かつ `pop < 80` | 道路なし。中央 dalle 島。plate あたり建物 1（足は plate 中央寄り）。密度隣接地ルールの champs（カーペットしない） |
 | **幹線** | `tra > 0` **または** `pop ≥ 80` | 疎な道路格子。フル crop。アスファルト／土 |
 
 | Peon ヘルパ | 挙動 |
@@ -57,14 +57,14 @@ Flash 側の仮想格子は `SIDE=30`（300×300 ミニセル）。密度はそ�
 1. キャンバス塗り
 2. アイソメ芝ダイヤモンド（depth `x+y`）
 3. `mcDalle`（`DefineSprite_707`）
-4. champs（畑スタンプ）— `pop ≥ 3`。occupancy の `lotFarm` と一致
+4. champs（畑スタンプ）— `pop ≥ 3`。occupancy の `lotFarm` と一致（デコ入りフレームはプール外）
 5. 幹線道路（軸スタンプ → CROSS）— arterial のみ
 6. （任意）地面シェード
-7. オブジェクト（建物・木・公園）— **木は畑カバー外の空き芝のみ**
+7. オブジェクト（建物・木・公園）— **木は畑カバー外の空き芝のみ**。peon の木も `farmGrassLift` で芝に載せる
 
 オブジェクトのソート: depth=`x+y`、種別順 **road < park < building**、同 depth は高さ昇順。
 
-建物は lot-column で切らない。足元付近の道路はみ出しだけ除去する。畑と木の排他は [[Placement]] を参照。
+建物は lot-column で切らない。足元付近の道路はみ出しだけ除去する。畑と木の排他・peon の足間隔は [[Placement]] / [[Growth-and-Catalog]] を参照。
 
 ---
 
@@ -74,7 +74,7 @@ Flash 側の仮想格子は `SIDE=30`（300×300 ミニセル）。密度はそ�
 |------|---:|------|
 | `dalleGrassLift` | 20 | `mcDalle` 土側面の高さ（px） |
 | `roadGrassLift` | 8 | `20 − isoTileH`。幹線スタンプを芝上面へ |
-| `farmGrassLift` | 20 | peon big champs（フル lip） |
+| `farmGrassLift` | 20 | peon の champs **および** 木（畑と平面を揃える） |
 
 幹線道路の足元はスクエア **SE** ミニセル（dalle と同じ）。スタンプは台地ダイヤモンドに clip する（expand: 道路 0.22 / CROSS 0.12）。
 

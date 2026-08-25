@@ -44,7 +44,7 @@ Deny 部分文字列（manifest が古くても排除）: `mcLoading`, `mcAnti`,
 | 遠外周 | `≥ 2×outer` は max tier **1**（工業除く） |
 | `sectorMid` | **50**（ind/com ゾーンの tier≥2 ゲート） |
 | landmark 混入 | pop`<120` → 0；else 最大 **120**/1000（`sec`/`com` でブースト） |
-| 近傍回避 | tier≥2 は上下左右で同一 folder を避ける |
+| 近傍回避 | **chebyshev≤1**（8 近傍）で既に置いた同一 folder を避ける（tier 問わず。peon 中層のクローン対策） |
 
 カタログ tier 意味:
 
