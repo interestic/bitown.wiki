@@ -38,8 +38,8 @@
 | スクエア | `sqPop ≤ 0` skip / `≥ 200` でスクエア 1 lot / それ以外は 4 ミニ分割 |
 | ミニ | `≥ 20` → 1 lot / else 2×2 / `< 3` → hut residential |
 | Peon clip | 島外不可。`snapPeonOnePerPlate`（plate 1 建物、anchor へ寄せ） |
-| 畑カバー | 建物のあと `markFarmLots` → `lotFarm`（Game.hx type 15 / mini type 2） |
-| 公園 | `parkN = env/40`（上限 `len(inner)/3`）。**空き芝**へ `TagTree`（畑は除外） |
+| 畑カバー | 建物のあと `markFarmLots` → `lotFarm`（全面畑スクエア／ミニ畑があるスクエアの空きセル＋縁 1 セル） |
+| 公園 | `parkN = env/40`（上限 `len(inner)/3`）。**空き芝**へ `TagTree`（畑カバー外） |
 | 木散布 | 空き + 芝上面。確率 `env/2`（curb は `env*3/2`）、cap **750**/1000。畑セルは対象外 |
 
 ---
