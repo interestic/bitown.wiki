@@ -12,12 +12,31 @@
 | [[Architecture]] | スタック・アーキテクチャ・ディレクトリ構成 |
 | [[Local-Dev]] | ローカル開発環境のセットアップ・Makefile コマンド |
 | [[API-Reference]] | REST API エンドポイント一覧 |
+| [[Map-Rendering]] | 地図幾何・peon/幹線・描画パイプライン・リフト |
+| [[Roads]] | 疎な道路計画・スタイル・CROSS・スタンプ制約 |
+| [[Placement]] | 密度・ロット・ゾーン・champs |
+| [[Growth-and-Catalog]] | tier・unlock・カタログタグ・エンティティ依存 |
+| [[Sectors]] | セクター解放閾値・support・地図への効き方 |
+
+---
+
+## 仕様の読み方
+
+地図まわりはレイヤが分かれている。
+
+1. **幾何・パイプライン** → [[Map-Rendering]]
+2. **道路の有無と見た目** → [[Roads]]
+3. **どこに何を置くか** → [[Placement]]
+4. **どのスプライトが候補か** → [[Growth-and-Catalog]]
+5. **プレイヤーが触れるセクター解放** → [[Sectors]]
+
+実装の正本はリポジトリの `api/internal/render/` と `assets/sprites-v1/buildings.json`。Wiki は要約。
 
 ---
 
 ## ステータス
 
-🚧 **Phase 1 — プロトタイプ開発中**（2026-08-19〜）
+🚧 **Phase 1 — プロトタイプ開発中**
 
 | | |
 |---|---|
@@ -25,34 +44,4 @@
 | アセットライセンス (`assets/sprites-v1/`) | CC BY-NC-SA 4.0（Motion Twin 公式アーカイブ由来） |
 | スタック | Go · PostgreSQL 16 · Valkey · Next.js · PixiJS |
 | インフラ | AWS Lightsail $5/mo + CloudFront + S3 |
-
----
-
-## クイックスタート
-
-```bash
-git clone https://github.com/interestic/bitown.git
-cd bitown
-cp .env.example .env
-make up
-```
-
-API: http://localhost:8080  
-ヘルスチェック: http://localhost:8080/api/health
-
----
-
-## 仕組み
-
-```mermaid
-flowchart LR
-    Owner["街のオーナー"] -->|"埋め込みコードを\nブログに設置"| Blog["ブログ / サイト"]
-    Visitor["訪問者"] -->|"1日1回\n街をクリック"| Widget["埋め込みウィジェット"]
-    Visitor --> CityPage["都市ページ"]
-    Widget --> API["都市 API"]
-    CityPage --> API
-    API --> Render["アイソメレンダラ"]
-    API --> Rank["ランキング"]
-    Render --> Widget
-    Render --> CityPage
-```
+| リポジトリ | https://github.com/interestic/bitown |

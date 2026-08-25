@@ -101,6 +101,8 @@ Base URL（ローカル）: `http://localhost:8080`
 | `env` | 500 | 環境 |
 | `com` | 1000 | 商業 |
 
+詳細（地図への効き方・folder unlock との違い）: [[Sectors]]
+
 **Response 200**（初回）
 ```json
 {
@@ -143,6 +145,30 @@ Base URL（ローカル）: `http://localhost:8080`
 ```
 
 最大 20 件。
+
+---
+
+## GET /api/cities/:slug/map.png
+
+アイソメ地図 PNG（2484×1776）。ETag 付き。  
+`Cache-Control: public, max-age=300`（通常）。
+
+地図の幾何・配置・道路仕様は [[Map-Rendering]] / [[Roads]] / [[Placement]] / [[Growth-and-Catalog]]。
+
+**Errors**
+- `404` — 都市が存在しない
+
+### デバッグ上書き（DEBUG_MODE のみ）
+
+```text
+GET /api/cities/:slug/map.png?pop=460&ind=130&com=150&env=110&sec=100&tra=0
+```
+
+| クエリ | 意味 |
+|--------|------|
+| `pop` `ind` `tra` `sec` `env` `com` | セクター一時上書き |
+
+デバッグ時は `Cache-Control: no-store` と `X-Bitown-Map-Debug: 1`。本番では無視される。
 
 ---
 
