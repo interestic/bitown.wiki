@@ -34,12 +34,13 @@
 | ステップ | 規則 |
 |----------|------|
 | 候補 | `cellLot` のみ。中心からの距離² 昇順 + jitter |
-| curb | 道路 8 近傍 → 建物なし（木のみ可） |
+| curb | 道路 8 近傍 → 建物なし（木のみ可。畑カバー上は不可） |
 | スクエア | `sqPop ≤ 0` skip / `≥ 200` でスクエア 1 lot / それ以外は 4 ミニ分割 |
 | ミニ | `≥ 20` → 1 lot / else 2×2 / `< 3` → hut residential |
 | Peon clip | 島外不可。`snapPeonOnePerPlate`（plate 1 建物、anchor へ寄せ） |
-| 公園 | `parkN = env/40`（上限 `len(inner)/3`）。空きへ `TagTree` |
-| 木散布 | 空き + 芝上面。確率 `env/2`（curb は `env*3/2`）、cap **750**/1000 |
+| 畑カバー | 建物のあと `markFarmLots` → `lotFarm`（Game.hx type 15 / mini type 2） |
+| 公園 | `parkN = env/40`（上限 `len(inner)/3`）。**空き芝**へ `TagTree`（畑は除外） |
+| 木散布 | 空き + 芝上面。確率 `env/2`（curb は `env*3/2`）、cap **750**/1000。畑セルは対象外 |
 
 ---
 
@@ -73,10 +74,10 @@
 |------|------|
 | ゲート | `pop ≥ 3` |
 | タイミング | dalle のあと、道路・建物の前 |
-| Arterial | ミニ枠 `DefineSprite_521` 1–5 + `503/1` |
-| Peon | big 枠 `DefineSprite_401` 1–6 |
+| Arterial / Peon | 密度あり空きミニ → `DefineSprite_521` 1–5 + `503/1`。密度 0 フリンジ → `DefineSprite_401` 1–6 |
 | カタログタグ | どちらも **`ground`**（建物プール外） |
 | リフト | peon big は `farmGrassLift = 20` |
+| **木との排他** | Game.hx どおり畑 XOR 木。`lotFarm` カバー上に公園・散布木を置かない。木は空き芝のみ |
 
 ---
 
@@ -88,6 +89,7 @@
 | Peon | plate あたり最大 1 建物 |
 | 公園は建物を減らす | `env` で公園枠が増えると同 pop の建物枠が減りうる |
 | 木は建物プールに混ぜない | `TagTree` 専用経路 |
+| 木は畑の上に乗せない | `lotFarm` と `lotPark` は排他（#110） |
 
 ---
 
