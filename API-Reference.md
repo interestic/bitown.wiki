@@ -2,7 +2,7 @@
 
 Base URL（ローカル）: `http://localhost:8080`
 
-セクター名や visites など、API に残っている言葉の説明は [[Glossary]] にあります。
+セクター名や旧語（visites など）は [[Glossary]] の正式語表を見てください。人口フィールドの JSON キーは契約どおり `pop` のままです。
 
 ---
 
