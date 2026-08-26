@@ -1,6 +1,6 @@
 # Local Dev
 
-地図まわりの言葉は [[Glossary]] の正式語に揃えます。
+Canonical names: [[Glossary]].
 
 ## 必要なもの
 

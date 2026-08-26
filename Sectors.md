@@ -55,7 +55,7 @@
 | `com > 0` | 中心が commercial ゾーンになりうる |
 | `ind > 0` | 外周が industrial ゾーンになりうる |
 | `env` | 公園数 `env/40`、木の散布確率 |
-| `pop`（人口） | 区画密度・ロット数・無道路／幹線 |
+| `pop` (population) | square density・ロット数・roadless / arterial |
 
 詳細: [[Placement]]
 

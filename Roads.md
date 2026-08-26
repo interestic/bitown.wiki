@@ -2,7 +2,7 @@
 
 幹線道路（arterial）の計画とスタンプ。Game.hx `genSquare` の BIG ROADS / CROSS ROADS に寄せた実装。
 
-前提: [[Map-Rendering]] の幹線ゲート（交通 `tra > 0`、または人口 ≥ 80）。**無道路タウン**には道路を置きません。正式語は [[Glossary]]。
+前提: [[Map-Rendering]] の arterial ゲート（`tra > 0`、または population ≥ 80）。**roadless town** には道路を置かない。Terms: [[Glossary]]。
 
 ---
 

@@ -15,7 +15,7 @@
 | `mapCols` / `mapRows` | 60 | `displaySide × squareSide` |
 | `isoTileW` / `isoTileH` | 24 / 12 | 2:1 アイソメダイヤモンド |
 | `isoPad` | 528 | 高層のはみ出し用パッド |
-| `groundBlock` | 10 | 1 枚の `mcDalle` = 1 スクエア |
+| `groundBlock` | 10 | 1 plate = 1 square |
 | PNG サイズ | 2484 × 1776 | `mapWidth` × `mapHeight` |
 
 Flash 側の仮想格子は `SIDE=30`（300×300 ミニセル）。密度はそこで生成し、中央 6×6 スクエアだけを PNG に載せる。
@@ -31,24 +31,24 @@ Flash 側の仮想格子は `SIDE=30`（300×300 ミニセル）。密度はそ�
 
 ---
 
-## 無道路タウンと幹線タウン
+## roadless town と arterial town
 
-正式語は [[Glossary]]。コード識別子（`peon*`）は移行中の別名。
+Terms: [[Glossary]].
 
 | モード | 条件 | 見た目 |
 |--------|------|--------|
-| **無道路タウン** | 交通 0 かつ人口 < 80 | 道路なし。中央の台地島。家は 4 象限＋小屋足（最大 4/象限、芝上面）。畑は空き象限。同一フォルダ避け chebyshev≤2。区画密度の隣接地に畑（カーペットしない） |
-| **幹線タウン** | 交通 > 0 **または** 人口 ≥ 80 | 疎な道路格子。フル切り出し。アスファルト／土 |
+| **roadless town** | `tra == 0` かつ population &lt; 80 | 道路なし。中央の plate island。家は 4 quadrant + hut foot（最大 4/quadrant、grass top）。farm は空き quadrant。同一フォルダ避け chebyshev≤2。square density の隣接地に farm（カーペットしない） |
+| **arterial town** | `tra > 0` **または** population ≥ 80 | 疎な道路格子。フル crop。アスファルト／土 |
 
-| ヘルパ（移行中の名前） | 挙動 |
-|------------------------|------|
-| `peonExtentCells` | `activeSquareSide(人口) × squareSide` → 台地島の大きさ |
+| ヘルパ | 挙動 |
+|--------|------|
+| `peonExtentCells` | `activeSquareSide(pop) × squareSide` → plate island の大きさ |
 | `peonIslandOrigin` | `(mapCols - extent) / 2` で中央寄せ |
-| 人口 ≥ 1 | flashSide ≥ 6 → **全 crop 60×60** |
-| 人口 = 0 | flashSide = 4 → **40×40** 中央島 |
-| `peonGrassRimInset` | 2 ミニセル（芝上面 vs 土縁） |
+| population ≥ 1 | flashSide ≥ 6 → **全 crop 60×60** |
+| population = 0 | flashSide = 4 → **40×40** 中央島 |
+| `peonGrassRimInset` | 2 cell（grass top vs soil rim） |
 
-キャンバス色: 無道路タウン `#BADCEB`、幹線タウン `#98CF54`
+キャンバス色: roadless town `#BADCEB`、arterial town `#98CF54`
 
 ---
 
@@ -58,27 +58,27 @@ Flash 側の仮想格子は `SIDE=30`（300×300 ミニセル）。密度はそ�
 
 1. キャンバス塗り
 2. アイソメ芝ダイヤモンド（depth `x+y`）
-3. `mcDalle`（`DefineSprite_707`）
-4. 畑スタンプ — 人口 ≥ 3。occupancy の `lotFarm` と一致（デコ入りフレームはプール外）
-5. 幹線道路（軸スタンプ → CROSS）— 幹線タウンのみ
+3. plate（`DefineSprite_707`）
+4. farm stamp — population ≥ 3。occupancy の `lotFarm` と一致（デコ入りフレームはプール外）
+5. arterial 道路（軸スタンプ → CROSS）— arterial town のみ
 6. （任意）地面シェード
-7. オブジェクト（建物・木・公園）— **木は畑カバー外の空き芝のみ**。無道路タウンの木も `farmGrassLift` で芝に載せる
+7. オブジェクト（建物・木・公園）— **木は farm カバー外の grass top のみ**。roadless town の木も `farmGrassLift` で芝に載せる
 
 オブジェクトのソート: depth=`x+y`、種別順 **road < park < building**、同 depth は高さ昇順。
 
-建物は lot-column で切らない。足元付近の道路はみ出しだけ除去する。畑と木の排他・無道路タウンの足間隔は [[Placement]] / [[Growth-and-Catalog]] を参照。
+建物は lot-column で切らない。足元付近の道路はみ出しだけ除去する。farm と木の排他・roadless town の足間隔は [[Placement]] / [[Growth-and-Catalog]] を参照。
 
 ---
 
-## リフト定数（芝上面への載せ方）
+## lift（grass top への載せ方）
 
 | 定数 | 値 | 意味 |
 |------|---:|------|
-| `dalleGrassLift` | 20 | `mcDalle` 土側面の高さ（px） |
-| `roadGrassLift` | 8 | `20 − isoTileH`。幹線スタンプを芝上面へ |
-| `farmGrassLift` | 20 | 無道路タウンの畑 **および** 木（畑と平面を揃える） |
+| `dalleGrassLift` | 20 | plate 土側面の高さ（px） |
+| `roadGrassLift` | 8 | `20 − isoTileH`。arterial スタンプを grass top へ |
+| `farmGrassLift` | 20 | roadless town の farm **および** 木（farm と平面を揃える） |
 
-幹線道路の足元はスクエア **SE** ミニセル（台地と同じ）。スタンプは台地のひし形に clip する（expand: 道路 0.22 / CROSS 0.12）。
+arterial 道路の足元はスクエア **SE** cell（plate と同じ）。スタンプは plate のひし形に clip する（expand: 道路 0.22 / CROSS 0.12）。
 
 ---
 

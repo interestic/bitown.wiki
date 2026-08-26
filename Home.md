@@ -9,21 +9,21 @@
 | ページ | 内容 |
 |--------|------|
 | [[Home]] | このページ |
-| [[Glossary]] | 用語集（1 意味 = 1 正式語） |
+| [[Glossary]] | Glossary (canonical English terms) |
 | [[Architecture]] | スタック・アーキテクチャ・ディレクトリ構成 |
 | [[Local-Dev]] | ローカル開発環境のセットアップ・Makefile コマンド |
 | [[API-Reference]] | REST API エンドポイント一覧 |
-| [[Map-Rendering]] | 地図幾何・無道路／幹線・描画パイプライン・リフト |
+| [[Map-Rendering]] | 地図幾何・roadless / arterial・描画パイプライン・lift |
 | [[Roads]] | 疎な道路計画・スタイル・CROSS・スタンプ制約 |
-| [[Placement]] | 密度・ロット・ゾーン・champs |
-| [[Growth-and-Catalog]] | tier・unlock・カタログタグ・エンティティ依存 |
-| [[Sectors]] | セクター解放閾値・support・地図への効き方 |
+| [[Placement]] | square density・ロット・ゾーン・farm |
+| [[Growth-and-Catalog]] | building band・tier・unlock・カタログ |
+| [[Sectors]] | sector unlock・support・地図への効き方 |
 
 ---
 
 ## 仕様の読み方
 
-言葉は [[Glossary]] の正式語に揃えます（例: 人口、区画密度、無道路タウン、小屋足）。同じ綴りで別物を指しません。
+Names follow [[Glossary]] (English: population, square density, roadless town, hut foot, …). One meaning per word.
 
 地図の仕様は次の順で分かれています。
 

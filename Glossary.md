@@ -1,272 +1,138 @@
-# 用語集
+# Glossary
 
-bitown の地図や API に出てくる言葉の案内です。リポジトリを初めて見る人、issue を読む人、ローカルで `map.png` を開いた人を想定しています。
+Canonical names for bitown. Use these words in docs, issues, and discussion. One meaning, one word.
 
-Flash 時代の [MyMiniCity / Miniville](http://miniville.fr/) を再実装しているため、フランス語や当時の変数名がコードに残っています。**会話・ドキュメント・これから書くコードでは、下の「正式語」だけを使います。** 旧称は「コードや過去の issue に出てくる別名」としてだけ残します。
-
-地図の数値やアルゴリズムは [[Map-Rendering]]・[[Placement]]・[[Roads]]・[[Growth-and-Catalog]]・[[Sectors]] にあります。このページは **名前の一意性** が目的です。
+Detail specs: [[Map-Rendering]] · [[Placement]] · [[Roads]] · [[Growth-and-Catalog]] · [[Sectors]]
 
 ---
 
-## 方針
+## City and sectors
 
-1. **1 意味 = 1 正式語。** 同じ綴りで別物を指さない。
-2. **正式語が先、実装名は後から寄せる。** いまの識別子（`peonClip` など）は移行中。コメント → メソッド名の順で直す。
-3. **API の JSON キーは契約。** 人口フィールドは引き続き `pop`。説明文では「人口（`pop`）」と書く。
-4. **原作の識別子は引用のときだけ。** `POP_PEON`、`Game.hx`、Townzzy の名前を、bitown の正式語の代わりに使わない。
+| Term | Meaning |
+|------|---------|
+| **city** | One town, identified by `slug` |
+| **slug** | Short id (`tokyo`). Lowercase letters, digits, hyphens; 2–40 chars |
+| **sector** | One of six growth axes: `pop`, `ind`, `tra`, `sec`, `env`, `com` |
+| **population** | The `pop` sector. +1 on support. New cities usually start at 1 |
+| **support** | One +1 to a sector per visitor per city per day |
+| **sector unlock** | Visitor may support a sector only after population reaches its threshold |
+| **folder unlock** | A catalog folder may appear on the map only after min population / industry / … gates. Not the same as sector unlock |
+| **metrics** | Display-only scores (income, unemployment, road capacity, …) |
+
+| Sector key | Name | Main map effect |
+|------------|------|-----------------|
+| `pop` | population | density, roadless vs arterial, building band, farms |
+| `ind` | industry | industrial zone on the rim |
+| `tra` | transport | arterial roads |
+| `sec` | security | slight landmark boost |
+| `env` | environment | parks and trees (not in the building pool) |
+| `com` | commerce | commercial zone near center |
 
 ---
 
-## 曖昧だった語 → 正式語
+## Map grid
 
-ここがこのページの中心です。旧称を単独で使わないでください。
+The PNG is a center crop of a larger virtual grid. Density is computed on 30×30 squares; the image shows 6×6 squares (60×60 cells).
 
-### かつての「pop」
-
-| 意味 | 正式語 | 英語の呼び方（予定） | 旧称・コードに残るもの |
-|------|--------|----------------------|------------------------|
-| 都市の成長スコア（訪問で +1） | **人口** | population / API キー `pop` | 「pop」「セクター pop」だけ（曖昧） |
-| スクエア／象限の混み具合 | **区画密度** | square density | 原作 `POP_*`、`csPopPeon` など |
-| 人口の大きさで建物上限を分ける段階 | **建物帯**（下表） | building band | 「peon 段階」「pop tier」 |
-
-「pop が 3」とだけ書かない。人口なら「人口 3」、区画の小屋ラインなら「区画密度閾値（小屋）」。
-
-### かつての「peon」
-
-| 意味 | 正式語 | 英語の呼び方（予定） | 旧称・コードに残るもの |
-|------|--------|----------------------|------------------------|
-| 幹線道路が無い街の見た目 | **無道路タウン** | roadless town | peon、peon 地図、`peonClip` |
-| 無道路タウンの台地の範囲 | **台地島** | plate island | peon 島、`peonExtentCells` |
-| 人口 40 未満の建物上限 | **小屋帯** | hut band | peon 段階、`popTierPeon` |
-
-「農民」「貧民」とは無関係です。原作の極低密度ラベルの名残です。
-
-### かつての「ダイヤモンド / ダイア / mond」
-
-| 意味 | 正式語 | 英語の呼び方（予定） | マス | 旧称 |
-|------|--------|----------------------|-----:|------|
-| グリッド 1 マスのひし形 | **アイソメタイル** | iso tile | 1×1 | ダイア、mond |
-| 無道路タウンの家の足（2×2） | **小屋足** | hut foot | 2×2 | 小ダイヤモンド、小ダイア |
-| スクエアを 4 分割した区画 | **象限** | quadrant | 5×5 | ミニ、ミニスクエア（単独では曖昧） |
-| 地面の盛り土 1 枚 | **台地** | plate / dalle | 10×10 | 大きなダイア、プレート、`mcDalle` |
+| Term | Meaning |
+|------|---------|
+| **cell** | Smallest logical grid unit `(x, y)`. Drawn as one **iso tile** (24×12 px) |
+| **square** | 10×10 cells. One **plate** stamp per square |
+| **quadrant** | One 5×5 quarter of a square (NW / NE / SW / SE). Placement unit for houses and small farms |
+| **hut foot** | 2×2 cells inside a quadrant. Footprint for houses in a roadless town (not snapped to plate center) |
+| **display side** | Number of squares on the PNG edge (currently 6) |
+| **crop** | Center window cut from the virtual density grid for the PNG |
+| **SE foot** | Southeast cell of a square; anchor for plate and arterial stamps |
 
 ```text
-台地 1 枚（10×10）= スクエア 1 つ
-├── 象限 ×4 …… 各 5×5
-│     └── 小屋足（2×2）× 最大 4 …… 家の足
-└── ミニセル ×100 …… いちばん小さいマス
+plate / square (10×10 cells)
+├── quadrant ×4 …… 5×5 each
+│     └── hut foot (2×2) × up to 4 …… house feet
+└── cell ×100
 ```
 
-「小屋足に家を置く」＝ 2×2 の上に足元を付ける。台地の中央に 1 軒だけ、ではない。
+---
+
+## Roadless town and arterial town
+
+| Term | When | Look |
+|------|------|------|
+| **roadless town** | `tra == 0` and population &lt; 80 | No roads. Centered plate island. Bluish sky |
+| **arterial town** | `tra > 0` or population ≥ 80 | Sparse road grid. Yellow-green sky |
+| **plate island** | Extent of plates in a roadless town | Fills the PNG crop when population ≥ 1 |
+| **grass top** | Green top face of a plate | Where house, tree, and farm feet sit |
+| **soil rim** | Brown sides of a plate | No building feet |
+| **lift** | Vertical pixel offset onto the grass top | Keeps sprites off the soil rim |
 
 ---
 
-## 地図のマス
+## Ground and sprites
 
-画面の PNG は、原作フルサイズの中央だけを切り出したものです。原作は 30×30 スクエアで区画密度を計算し、bitown は中央 6×6 スクエア（60×60 ミニセル）だけを描きます。
+| Term | Meaning |
+|------|---------|
+| **plate** | Raised grass + soil for one square (`DefineSprite_707_mcDalle` in assets) |
+| **farm** | Field stamp: full-square or quadrant-sized |
+| **stamp** | One sprite drawn at a foot (not cell autotile) |
+| **atlas** | Packed sprite sheet + frame metadata |
+| **clip** | One extracted sprite part (DefineSprite id in filenames) |
+| **foot** | Ground contact point (anchor) |
+| **grass lift** | Lift amount onto the grass top |
 
-```mermaid
-flowchart TB
-  flash["原作相当の大きな格子<br/>30×30 スクエア（区画密度の計算）"]
-  png["map.png<br/>中央 6×6 スクエア = 60×60 ミニセル"]
-  sq["スクエア 1<br/>10×10 = 台地 1 枚"]
-  quad["象限 1<br/>5×5"]
-  cell["ミニセル 1<br/>アイソメタイル 24×12 px"]
-
-  flash --> png
-  png --> sq
-  sq --> quad
-  quad --> cell
-```
-
-| 正式語 | 意味 |
-|--------|------|
-| **ミニセル** | いちばん小さい論理マス。座標 `(x, y)`。見た目はアイソメタイル 1 枚 |
-| **スクエア** | 10×10 ミニセル。台地スタンプはスクエアごとに 1 枚 |
-| **象限** | スクエアを北西・北東・南西・南東に割った 5×5。家や小さな畑の単位 |
-| **小屋足** | 象限内の 2×2。無道路タウンの家の足 |
-| **表示辺**（displaySide） | PNG に載せるスクエア数。いまは 6 |
-| **切り出し**（crop） | 大きな密度マップから PNG 範囲だけ取ること |
-| **SE 足元** | スクエア南東のミニセル。台地・幹線スタンプの基準点 |
-
-実装: `api/internal/render/map.go`。数値表: [[Map-Rendering]]。
+Farms and trees are exclusive: no parks or scatter trees on farm cover.
 
 ---
 
-## 都市とセクター
+## Placement
 
-| 正式語 | 意味 |
-|--------|------|
-| **都市** | slug で一意な街 |
-| **slug** | `tokyo` のような短い ID（小文字英数字とハイフン、2〜40 文字） |
-| **セクター** | 成長の 6 軸。キーは `pop` / `ind` / `tra` / `sec` / `env` / `com` |
-| **人口** | セクター `pop`。support で +1。新しい都市はだいたい 1 |
-| **support** | 1 訪問者・1 都市・1 日に 1 回、セクターを +1 する操作 |
-| **visites** | 原作の「訪問」。操作名は support。DB ログ名などに残る旧語 |
-| **セクター解放** | 人口が閾値以上になるまで、そのセクターを support できない |
-| **フォルダ解禁** | 地図の建物フォルダが人口・産業などの最小値を満たすこと。セクター解放とは別 |
-| **メトリクス** | 所得・失業・道路容量などの表示用指標 |
+| Term | Meaning |
+|------|---------|
+| **lot** | One placement decision for a cell |
+| **occupancy** | Lot use: empty, farm, park, or building |
+| **road cell / lot cell** | Grid kind for road planning. No buildings on road cells |
+| **curb** | Cell next to a road. No buildings; trees allowed off farm cover |
+| **zone** | residential / industrial / commercial belt on the map |
+| **tag** | Catalog class (`residential`, `tree`, `ground`, …) |
+| **square density** | Softened “how crowded is this square/quadrant” field used for placement. Not population |
+| **density threshold** | Cutoffs on square density (hut / normal / mid / huge). Not population |
+| **Chebyshev distance** | Diagonal neighbors count as distance 1 (same-folder spacing) |
 
-| セクターキー | 正式語（日本語） | 地図での主な効き |
-|--------------|------------------|------------------|
-| `pop` | 人口 | 区画密度・無道路／幹線・建物帯・畑の解禁 |
-| `ind` | 産業 | 外周の工業ゾーン |
-| `tra` | 交通 | 幹線の有無、交差のスコア |
-| `sec` | 治安 | ランドマークが出やすさ（弱い） |
-| `env` | 環境 | 公園と木（建物プールには混ぜない） |
-| `com` | 商業 | 中心の商業ゾーン |
-
-詳細: [[Sectors]]。
+Zones: center + commerce → commercial; rim + industry → industrial; else residential; park lots → tree (not buildings).
 
 ---
 
-## 無道路タウンと幹線タウン
+## Building band and catalog
 
-| 正式語 | 条件 | 見た目 |
-|--------|------|--------|
-| **無道路タウン** | 交通 0 かつ人口 80 未満 | 道路なし。中央の台地島。空は青み |
-| **幹線タウン** | 交通 1 以上、または人口 80 以上 | まばらな道路。空は黄緑 |
-| **台地島** | 無道路タウンの台地の範囲 | 人口 1 以上ならいまの PNG いっぱい |
-| **芝上面** | 台地の緑の上面 | 家・木・畑の足を置く |
-| **土縁** | 台地の茶色い側面 | 建物の足は置かない |
-| **リフト** | 絵を数 px 上へずらすこと | 土縁に埋まって見えないのを防ぐ |
+**Building band** is the city-wide ceiling on building size from population (not square density).
 
-詳細: [[Map-Rendering]] · [[Roads]]。
+| Term | Population | Max tier |
+|------|----------:|---------:|
+| **hut band** | &lt; 40 | 1 |
+| **house band** | 40–119 | 2 |
+| **city band** | ≥ 120 | 3 |
 
----
-
-## 地面の絵
-
-| 正式語 | 旧称・クリップ名 | 意味 |
-|--------|------------------|------|
-| **台地** | dalle、`mcDalle` | スクエア 1 枚分の盛り土と芝 |
-| **畑** | champs | 全面畑と象限単位の小さな畑 |
-| **スタンプ** | stamp | スプライトを足元に 1 枚焼くこと（オートタイルではない） |
-| **アトラス** | atlas | 全スプライトを詰めた PNG |
-| **クリップ** | clip、DefineSprite | Flash から書き出した 1 パーツ |
-| **足元** | foot、anchor | 地面に接する点 |
-| **芝リフト** | grass lift | 芝上面までの縦ずらし |
-
-畑の上に木も公園も置かない（畑 XOR 木）。詳細: [[Placement]]。
+| Term | Meaning |
+|------|---------|
+| **tier** | Building size step (0 hut … 3 landmark-scale) |
+| **folder** | Catalog group for one building look |
+| **pool** | Frames eligible for random pick (primaries only) |
+| **house library** | Size libraries mcHouse1–3 unlocked as the city grows |
+| **landmark** | Rare standout building; none in hut band |
+| **exclude** | UI scraps; not used as city buildings |
+| **module** | Part of a primary; usually not placed alone |
 
 ---
 
-## 建物の置き方
+## Index
 
-| 正式語 | 意味 |
-|--------|------|
-| **ロット** | 「このマスに何を置くか」の 1 件 |
-| **用途**（occupancy） | 空き・畑・公園・建物 |
-| **道路マス / 空きマス** | `cellRoad` / `cellLot`。道路の上に建物は置かない |
-| **縁石マス**（curb） | 道路に接するマス。建物禁止。木は可（畑上は不可） |
-| **ゾーン** | 住宅・工業・商業の帯 |
-| **タグ** | カタログ分類（`residential`、`tree`、`ground` など） |
-| **区画密度** | 人口を格子に撒いてぼかした混み具合。配置の入力 |
-| **区画密度閾値** | 原作 `POP_*` 相当（小屋 3 / 通常判定 2 / 中 20 / 大 200）。人口ではない |
-| **チェビシェフ距離** | 斜め隣も距離 1。同じフォルダの寄せ過ぎを防ぐ半径 |
-
-ゾーン:
-
-- 中心 + 商業あり → 商業
-- 外周 + 産業あり → 工業
-- それ以外 → 住宅
-- 公園マス → 木（建物ではない）
-
-詳細: [[Placement]]。
-
----
-
-## 建物帯とカタログ
-
-人口で建物の大きさ上限を分ける段階を **建物帯** と呼びます（旧称の peon / normal / big は使わない）。
-
-| 正式語 | 人口 | 最大 tier |
-|--------|-----:|----------:|
-| **小屋帯** | 40 未満 | 1 |
-| **住宅帯** | 40〜119 | 2 |
-| **都市帯** | 120 以上 | 3 |
-
-| 正式語 | 意味 |
-|--------|------|
-| **tier** | 建物の大きさ段階（0 小屋 … 3 ランドマーク級） |
-| **フォルダ** | カタログ上の同じ建物グループ |
-| **フォルダ解禁** | `min_pop` などで地図に出してよいか |
-| **プール** | 抽選に載る本体だけ |
-| **家ライブラリ** | 原作 mcHouse1〜3。街の成長で 2・3 が開く |
-| **ランドマーク** | 条件付きの目立つ建物。小屋帯では出ない |
-| **除外** | UI 断片など。街の建物に使わない |
-| **部品** | 本体に付く module / deco。単体では置かないことが多い |
-
-詳細: [[Growth-and-Catalog]]。
-
----
-
-## 原作との関係
-
-| 語 | 位置づけ |
-|----|----------|
-| **Miniville / MyMiniCity** | 着想元の Flash ゲーム |
-| **Game.hx / Cs.hx** | 配置・定数の根拠（引用用） |
-| **Townzzy** | 見た目照合用の参照クライアント。bitown の正式語にはしない |
-| **bat** | 原作フランス語で建物。説明では建物・ロットを使う |
-| **type 14 / 15 / 2** | 原作の森・全面畑・ミニ畑。bitown ではタグと用途に対応づける |
-
-実装の参照先: `api/internal/render/`、`assets/sprites-v1/buildings.json`。
-
----
-
-## コードへの寄せ方（これから）
-
-wiki の正式語を正とし、実装は次の順で揃えます。
-
-1. **この用語集**（完了・更新中）
-2. **コメントとドキュメント** — 旧称の横に正式語を書く／差し替える
-3. **識別子** — 例（候補）:
-
-| いま（移行中） | 寄せ先の候補 |
-|----------------|--------------|
-| `peonClip` | `roadless` / `roadlessClip` |
-| `peonGrassTopCell` | `grassTopCell` |
-| `peonExtentCells` | `plateIslandExtent` |
-| `popTierPeon` | `hutBandMaxPop` など建物帯の名前 |
-| `csPopPeon` | コメントで「区画密度閾値（小屋）」。定数名は原作写像として残してもよい |
-
-公開 API の `pop` キーは変えない（人口の契約）。
-
----
-
-## 書いてよい／避ける
-
-| 書く | 書かない |
-|------|----------|
-| 人口 3、人口（`pop`） | 裸の「pop=3」 |
-| 区画密度、区画密度閾値 | 密度の話なのに「pop」 |
-| 無道路タウン、幹線タウン | 裸の「peon」 |
-| 小屋帯、住宅帯、都市帯 | 「peon 段階」「normal」「big」だけ |
-| ミニセル、スクエア、象限、小屋足、台地 | 裸の「ダイア」「マス」「セル」「mond」 |
-| 畑 | 用途が分からない「farm」だけ |
-| support | 操作なのに「visites」だけ |
-| セクター解放、フォルダ解禁 | 裸の「unlock」 |
-
----
-
-## 索引
-
-| 語 | 節 |
-|----|----|
-| アイソメタイル | 曖昧だった語 |
-| アトラス / スタンプ / クリップ | 地面の絵 |
-| 人口 / `pop` | 曖昧だった語、都市とセクター |
-| 区画密度 / 区画密度閾値 | 曖昧だった語、建物の置き方 |
-| 小屋帯 / 住宅帯 / 都市帯 | 建物帯とカタログ |
-| 小屋足 | 曖昧だった語、地図のマス |
-| 台地 / 台地島 | 曖昧だった語、無道路タウン |
-| 無道路タウン / 幹線タウン | 無道路タウンと幹線タウン |
-| 象限 | 曖昧だった語、地図のマス |
-| セクター / support / visites | 都市とセクター |
-| セクター解放 / フォルダ解禁 | 都市とセクター、建物帯 |
-| peon / 小ダイヤモンド / mond | → 正式語へ置換（旧称） |
-| Townzzy / Game.hx | 原作との関係 |
-| tier / ランドマーク | 建物帯とカタログ |
-| 芝上面 / 土縁 / リフト | 無道路タウンと幹線タウン |
-| ゾーン / タグ / ロット | 建物の置き方 |
+| Term | Section |
+|------|---------|
+| arterial town | Roadless town and arterial town |
+| atlas / stamp / clip | Ground and sprites |
+| building band / hut band / house band / city band | Building band and catalog |
+| cell / square / quadrant / hut foot | Map grid |
+| city / slug / sector / population / support | City and sectors |
+| farm / plate / grass top / soil rim / lift | Ground and sprites; roadless |
+| folder unlock / sector unlock | City and sectors |
+| lot / occupancy / zone / tag / square density | Placement |
+| roadless town / plate island | Roadless town and arterial town |
+| tier / landmark / pool | Building band and catalog |

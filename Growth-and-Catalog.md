@@ -18,7 +18,7 @@
 | landmark | ランドマーク | 4 |
 | road | 道路スプライト | 5 |
 | tree | 木 | 2 |
-| ground | 地面 / champs | 18 |
+| ground | plate / farm | 18 |
 | exclude | 配置禁止（UI 断片など） | 212 |
 | park / water | M1 未使用 | 0 |
 
@@ -32,9 +32,9 @@ Deny 部分文字列（manifest が古くても排除）: `mcLoading`, `mcAnti`,
 
 | 段階 | pop | 最大 tier |
 |------|----:|----------:|
-| 小屋帯（旧 peon） | < 40 | 1 |
-| 住宅帯（旧 normal） | 40 … 119 | 2 |
-| 都市帯（旧 big+） | ≥ 120 | 3 |
+| hut band | < 40 | 1 |
+| house band | 40 … 119 | 2 |
+| city band | ≥ 120 | 3 |
 
 局所密度 → tier の目安: `<3`→0 / `<20`→1 / `<200`→2 / else 3。都市 pop で底上げ。
 
@@ -44,7 +44,7 @@ Deny 部分文字列（manifest が古くても排除）: `mcLoading`, `mcAnti`,
 | 遠外周 | `≥ 2×outer` は max tier **1**（工業除く） |
 | `sectorMid` | **50**（ind/com ゾーンの tier≥2 ゲート） |
 | landmark 混入 | pop`<120` → 0；else 最大 **120**/1000（`sec`/`com` でブースト） |
-| 近傍回避 | **chebyshev≤1**（8 近傍）で既に置いた同一 folder を避ける（tier 問わず。無道路タウンの中層クローン対策） |
+| 近傍回避 | **chebyshev≤1**（8 近傍）で既に置いた同一 folder を避ける（tier 問わず。roadless town の中層クローン対策） |
 
 カタログ tier 意味:
 
@@ -122,7 +122,7 @@ library_primary (pool_eligible=true)
 |------|------------|------|
 | `707` mcDalle | ground / spawn | 地面スタンプ |
 | `702` mcRoad | road | 道路スタンプ |
-| `401` / `521` champs | ground（override） | 畑。**建物プール外** |
+| `401` / `521` farm | ground（override） | farm。**建物プール外** |
 
 UI・断片は `exclude`。overrides の notes（例: `champs_farm_89`）で意図を残す。
 
