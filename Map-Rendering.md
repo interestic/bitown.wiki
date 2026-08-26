@@ -2,7 +2,7 @@
 
 `GET /api/cities/{slug}/map.png` の描画仕様。実装の正本は `api/internal/render/`。
 
-関連: [[Roads]] · [[Placement]] · [[Growth-and-Catalog]] · [[Sectors]]
+関連: [[Glossary]] · [[Roads]] · [[Placement]] · [[Growth-and-Catalog]] · [[Sectors]]
 
 ---
 

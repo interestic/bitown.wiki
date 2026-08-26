@@ -1,5 +1,7 @@
 # Local Dev
 
+地図・セクターの用語は [[Glossary]]。
+
 ## 必要なもの
 
 - Docker Desktop

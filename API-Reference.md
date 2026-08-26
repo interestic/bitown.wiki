@@ -2,6 +2,8 @@
 
 Base URL（ローカル）: `http://localhost:8080`
 
+セクター名・visites などの用語は [[Glossary]]。
+
 ---
 
 ## GET /api/health

@@ -2,7 +2,7 @@
 
 建物プール・成長 tier・フォルダ unlock・エンティティ依存関係。
 
-関連: [[Placement]] · [[Sectors]] · [[Map-Rendering]]
+関連: [[Glossary]] · [[Placement]] · [[Sectors]] · [[Map-Rendering]]
 
 ---
 

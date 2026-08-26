@@ -2,7 +2,7 @@
 
 建物・木・公園の配置。密度場 → ロット → ゾーン → 抽選。
 
-関連: [[Map-Rendering]] · [[Growth-and-Catalog]] · [[Sectors]]
+関連: [[Glossary]] · [[Map-Rendering]] · [[Growth-and-Catalog]] · [[Sectors]]
 
 ---
 

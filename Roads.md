@@ -2,7 +2,7 @@
 
 幹線道路（arterial）の計画とスタンプ。Game.hx `genSquare` の BIG ROADS / CROSS ROADS に寄せた実装。
 
-前提: [[Map-Rendering]] の arterial ゲート（`tra > 0` または `pop ≥ 80`）。Peon 都市には道路を置かない。
+前提: [[Map-Rendering]] の arterial ゲート（`tra > 0` または `pop ≥ 80`）。Peon 都市には道路を置かない。用語は [[Glossary]]。
 
 ---
 

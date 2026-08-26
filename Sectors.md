@@ -2,7 +2,7 @@
 
 セクター（pop / ind / tra / sec / env / com）の解放・支援・地図への効き方。
 
-関連: [[Growth-and-Catalog]] · [[Placement]] · [[API-Reference]]
+関連: [[Glossary]] · [[Growth-and-Catalog]] · [[Placement]] · [[API-Reference]]
 
 ---
 
