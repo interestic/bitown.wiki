@@ -2,7 +2,7 @@
 
 Base URL（ローカル）: `http://localhost:8080`
 
-セクター名・visites などの用語は [[Glossary]]。
+セクター名や visites など、API に残っている言葉の説明は [[Glossary]] にあります。
 
 ---
 

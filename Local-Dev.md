@@ -1,6 +1,6 @@
 # Local Dev
 
-地図・セクターの用語は [[Glossary]]。
+`pop` や peon など、地図まわりの言葉は [[Glossary]] にまとめています。
 
 ## 必要なもの
 

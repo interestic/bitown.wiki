@@ -9,7 +9,7 @@
 | ページ | 内容 |
 |--------|------|
 | [[Home]] | このページ |
-| [[Glossary]] | **ユビキタス言語**（peon / pop / 小ダイアモンドなど） |
+| [[Glossary]] | 用語集（peon、pop、ダイヤモンドなど。初読向け） |
 | [[Architecture]] | スタック・アーキテクチャ・ディレクトリ構成 |
 | [[Local-Dev]] | ローカル開発環境のセットアップ・Makefile コマンド |
 | [[API-Reference]] | REST API エンドポイント一覧 |
@@ -23,17 +23,17 @@
 
 ## 仕様の読み方
 
-用語（peon、セクター `pop`、小ダイアモンドなど）は [[Glossary]] を正とする。同じ英単語がレイヤごとに別物なので、地図仕様の前に同名語だけ目を通す。
+初めて地図の話に入るときは、先に [[Glossary]] を読むと追いやすいです。`pop` や peon は、場所によって別のものを指します。
 
-地図まわりはレイヤが分かれている。
+地図の仕様は次の順で分かれています。
 
 1. **幾何・パイプライン** → [[Map-Rendering]]
 2. **道路の有無と見た目** → [[Roads]]
 3. **どこに何を置くか** → [[Placement]]
 4. **どのスプライトが候補か** → [[Growth-and-Catalog]]
-5. **プレイヤーが触れるセクター解放** → [[Sectors]]
+5. **訪問者が選べるセクター解放** → [[Sectors]]
 
-実装の正本はリポジトリの `api/internal/render/` と `assets/sprites-v1/buildings.json`。Wiki は要約。
+数値やアルゴリズムの参照先はリポジトリの `api/internal/render/` と `assets/sprites-v1/buildings.json` です。Wiki はその要約です。
 
 ---
 
