@@ -1,27 +1,33 @@
 # Architecture
 
-## 全体構成
+**Language:** English · [[Architecture-ja|日本語]]
+
+Related: [[Home]] · [[Sectors]] · [[API-Reference]]
+
+---
+
+## Overview
 
 ```mermaid
 flowchart TD
-    subgraph Visitors["訪問者"]
-        Blog["ブログ / 個人サイト\n(iframe embed)"]
+    subgraph Visitors["Visitors"]
+        Blog["Blog / personal site\n(iframe embed)"]
         README["GitHub README\n(&lt;img&gt; badge)"]
-        CityPage["都市ページ"]
+        CityPage["City page"]
     end
 
     subgraph CDN["CloudFront (CDN)"]
-        CF["バッジ SVG / OG 画像: TTL 2h\n静的アセット: 長期\nNext.js 静的出力 ← S3"]
+        CF["Badge SVG / OG: TTL 2h\nStatic assets: long\nNext.js static ← S3"]
     end
 
-    subgraph Lightsail["Lightsail $5/月 (Ubuntu 24.04)"]
-        Caddy["Caddy\nリバースプロキシ + TLS"]
+    subgraph Lightsail["Lightsail $5/mo (Ubuntu 24.04)"]
+        Caddy["Caddy\nreverse proxy + TLS"]
         GoAPI["Go API :8080\n(systemd)"]
         PG["PostgreSQL 16\n(apt)"]
-        Valkey["Valkey 8\n(apt, Redis 互換)"]
+        Valkey["Valkey 8\n(apt, Redis-compatible)"]
     end
 
-    Auth["Supabase Auth (Free)\nJWT 検証のみ"]
+    Auth["Supabase Auth (Free)\nJWT verify only"]
 
     Blog -->|"iframe"| CF
     README -->|"&lt;img&gt;"| CF
@@ -30,112 +36,109 @@ flowchart TD
     Caddy --> GoAPI
     GoAPI --> PG
     GoAPI --> Valkey
-    GoAPI -.->|"JWT 検証"| Auth
+    GoAPI -.->|"JWT verify"| Auth
 ```
 
 ---
 
-## スタック選定
+## Stack choices
 
-| 判断 | 理由 |
-|------|------|
-| **Lightsail 1 台** | $5/月。Go + PG + Redis が 1 GB で余裕。書き込みは 1 都市 1 日数件。Docker 不要でメモリ効率が高い |
-| **Go** | シングルバイナリで `scp` デプロイが完結する。メモリフットプリントが小さく Lightsail $5 プランに収まる。標準ライブラリが充実しており外部フレームワーク依存を最小化できる |
-| **PostgreSQL（Lightsail 内蔵）** | Aurora Serverless は $15〜で予算超過。Lightsail インスタンス上に直接インストールすれば追加コスト $0 |
-| **Valkey（Redis 互換）** | 日次ハッシュの KV + ランキングキャッシュのみ。外部マネージドサービス不要で構成をシンプルに保てる |
-| **Supabase Free** | OAuth + JWT 発行だけ借り、DB は自前 PostgreSQL を正本とする。Free プランで 50,000 MAU まで対応 |
-| **CloudFront** | バッジ・OG 画像を CDN でキャッシュし、Lightsail の 2 TB/月転送上限内に収める |
+| Choice | Why |
+|--------|-----|
+| **One Lightsail box** | $5/mo. Go + PG + Redis fit in 1 GB. Few writes per city per day |
+| **Go** | Single binary `scp` deploy; small footprint; rich stdlib |
+| **PostgreSQL on Lightsail** | Aurora Serverless exceeds budget; apt install is $0 extra |
+| **Valkey (Redis-compatible)** | Daily visit hash KV + ranking cache only |
+| **Supabase Free** | OAuth + JWT only; Postgres stays on Lightsail |
+| **CloudFront** | Cache badges/OG within Lightsail transfer limits |
 
 ---
 
-## コスト概算
+## Cost (approx.)
 
-| 項目 | 月額 |
-|------|------|
-| Lightsail $5 プラン | $5 |
-| CloudFront | $0（無料枠 1 TB 内） |
-| S3 | $0（数 MB） |
-| Supabase Auth | $0（Free） |
+| Item | / month |
+|------|--------:|
+| Lightsail $5 | $5 |
+| CloudFront | $0 (free tier) |
+| S3 | $0 |
+| Supabase Auth | $0 |
 | Route 53 | $0.50 |
-| ドメイン | $1（年 $12） |
-| **合計** | **≈ $7 / 月** |
+| Domain | ~$1 |
+| **Total** | **≈ $7** |
 
 ---
 
-## ディレクトリ構成
+## Repository layout
 
 ```
 bitown/
-├── api/                     # Go バックエンド
-│   ├── cmd/bitown/main.go   # エントリポイント
+├── api/                     # Go backend
+│   ├── cmd/bitown/main.go
 │   ├── internal/
-│   │   ├── city/            # 都市 CRUD・visites・バッジ生成
-│   │   ├── store/           # PostgreSQL + Redis 接続
+│   │   ├── city/            # city CRUD, support, badge
+│   │   ├── store/           # PostgreSQL + Valkey
 │   │   └── middleware/      # CORS
-│   ├── migrations/          # SQL マイグレーション
-│   ├── go.mod / go.sum
-│   ├── Dockerfile.dev       # air ホットリロード用
-│   └── .air.toml
-├── web/                     # Next.js フロントエンド（今後）
-├── widget/                  # 埋め込み Vanilla JS（今後）
-├── assets/
-│   └── sprites-v1/          # Phase 1: 公式 PNG 色替え（CC BY-NC-SA）
-├── infra/                   # Terraform（Lightsail + S3 + CloudFront）
-├── .github/workflows/       # GitHub Actions CI/CD
-├── docker-compose.yml       # ローカル開発
-├── Makefile                 # 開発コマンド集
-├── .env.example
-└── LICENSE                  # MIT（コード）+ CC BY-NC-SA（アセット）
+│   ├── migrations/
+│   └── …
+├── frontend/                # Next.js city page
+├── embed/                   # blog widget
+├── web/                     # Storybook catalog
+├── assets/sprites-v1/
+├── docker-compose.yml
+├── Makefile
+└── …
 ```
 
 ---
 
-## visites の処理フロー
+## Support flow
 
 ```mermaid
 sequenceDiagram
-    actor V as 訪問者
-    participant W as ウィジェット
+    actor V as Visitor
+    participant W as Widget
     participant API as Go API
-    participant Redis as Valkey (Redis)
+    participant Redis as Valkey
     participant DB as PostgreSQL
 
-    V->>W: 街をクリック
+    V->>W: click city
     W->>API: POST /api/cities/{slug}/support<br/>{"sector": "pop"}
-    API->>Redis: SETNX visit:{date}:{city}:{hash}<br/>TTL = 翌UTC 0:00 まで
-    alt すでに存在（当日済み）
-        Redis-->>API: 0 (already set)
-        API-->>W: 409 already voted today
-    else 新規
-        Redis-->>API: 1 (set ok)
+    API->>Redis: SETNX visit:{date}:{city}:{hash}<br/>TTL until next UTC midnight
+    alt already set today
+        Redis-->>API: 0
+        API-->>W: 409 already supported today
+    else new
+        Redis-->>API: 1
         API->>DB: UPDATE cities SET pop = pop + 1
         API->>DB: INSERT INTO visites_log
         DB-->>API: ok
-        API-->>W: 200 + 新しい都市ステート
-        W-->>V: アニメーション + pop 更新
+        API-->>W: 200 + city state
+        W-->>V: animation + population update
     end
 ```
 
-ユニークキーは `SHA-256(IP + UA + 日付 + サーバーサイドシークレット)` のハッシュのみ保存。生 IP は保存しない。
+Stored key is only `SHA-256(IP + UA + date + server secret)`. Raw IP is not stored.
 
 ---
 
-## セクター解放閾値（pop）
+## Sector unlock (by population)
 
-| セクター | 解放 pop | 説明 |
-|---------|---------|------|
-| 人口 (pop) | 0 | 常に有効 |
-| 産業 (ind) | 50 | |
-| 交通 (tra) | 100 | |
-| 治安 (sec) | 300 | |
-| 環境 (env) | 500 | |
-| 商業 (com) | 1000 | |
+| Sector | Unlock at population | Name |
+|--------|---------------------:|------|
+| `pop` | 0 | population (always) |
+| `ind` | 50 | industry |
+| `tra` | 100 | transport |
+| `sec` | 300 | security |
+| `env` | 500 | environment |
+| `com` | 1000 | commerce |
+
+See [[Sectors]].
 
 ---
 
-## フェーズ戦略
+## Phases
 
-| フェーズ | アセット | ライセンス | リポジトリ |
-|---------|---------|-----------|-----------|
-| Phase 1（現在） | 公式 PNG 抽出 + 色替え | コード MIT / アセット CC BY-NC-SA | public |
-| Phase 3（商用） | MagicaVoxel オリジナル | 全自前 | private |
+| Phase | Assets | License | Repo |
+|-------|--------|---------|------|
+| Phase 1 (now) | Extracted PNGs + recolor | Code MIT / assets CC BY-NC-SA | public |
+| Phase 3 (commercial) | Original MagicaVoxel | All owned | private |

@@ -1,84 +1,86 @@
 # Roads
 
-幹線道路（arterial）の計画とスタンプ。Game.hx `genSquare` の BIG ROADS / CROSS ROADS に寄せた実装。
+**Language:** English · [[Roads-ja|日本語]]
 
-前提: [[Map-Rendering]] の arterial ゲート（`tra > 0`、または population ≥ 80）。**roadless town** には道路を置かない。Terms: [[Glossary]]。
+Arterial road planning and stamps (Game.hx BIG ROADS / CROSS).
+
+Gate: [[Map-Rendering]] — `tra > 0` or population ≥ 80. No roads in a **roadless town**. Terms: [[Glossary]].
 
 ---
 
-## 軸とスタイル
+## Axes and styles
 
-各ライブスクエアについて、方向 `dir ∈ {0,1}` ごとに最大 1 スタンプ。
+Per live square, at most one stamp per direction `dir ∈ {0,1}`.
 
-| 項目 | 規則 |
+| Item | Rule |
 |------|------|
-| 存在 | 局所スコア `c ≥ 1` |
-| スタイル | `c ≥ 1` → 細暗（0） / `≥ 1.5` → 土（1） / `≥ 5` → アスファルト（2） |
-| グリッド印 | dir0: スクエア**北辺**の横列 / dir1: **西辺**の縦列 |
-| ライブ範囲 | `activeSquareSide(pop)` の中央寄せ origin から |
+| Presence | local score `c ≥ 1` |
+| Style | `c ≥ 1` thin dark (0) / `≥ 1.5` dirt (1) / `≥ 5` asphalt (2) |
+| Grid mark | dir0: north edge row / dir1: west edge column |
+| Live range | centered from `activeSquareSide(pop)` |
 
-スタイル判定は **局所 `c`**（`c * roadCoef` ではない）。PNG は SIDE=30 の中央 crop なので、都市全体の `roadCoef` だと中心まで土のままになりやすい。
+Style uses local `c` (not `c * roadCoef`). PNG is a center crop of SIDE=30; city-wide `roadCoef` would leave dirt too far into the center.
 
-| 定数 | 値 | 意味 |
-|------|---:|------|
-| `roadStyleThin` | 0 | 細暗 |
-| `roadStyleDirt` | 1 | 土 |
-| `roadStylePave` | 2 | アスファルト |
-| `roadDir0` | bit0 | mcRoad フレーム 1–3 |
-| `roadDir1` | bit1 | mcRoad フレーム 4–6 |
+| Constant | Value | Meaning |
+|----------|------:|---------|
+| `roadStyleThin` | 0 | thin dark |
+| `roadStyleDirt` | 1 | dirt |
+| `roadStylePave` | 2 | asphalt |
+| `roadDir0` | bit0 | mcRoad frames 1–3 |
+| `roadDir1` | bit1 | mcRoad frames 4–6 |
 
-`cityRoadCoef = min((tra*5+100)/pop, 1)` は **CROSS スコア**用（舗装スタイル判定には使わない）。
+`cityRoadCoef = min((tra*5+100)/pop, 1)` is for **CROSS score** only (not pavement style).
 
 ---
 
-## CROSS（交差）
+## CROSS
 
-条件: スクエア pop が `0 < pop < 200`（`csPopHuge`）かつ
+When square density `0 < pop < 200` (`csPopHuge`) and
 
 ```text
 score = pop * (0.1 + roadCoef * 0.9)
 ```
 
-| score | 結果 |
-|------:|------|
-| > 6 | CROSS（土寄りフレーム） |
-| > 9 | CROSS（アスファルトフレーム） |
+| score | Result |
+|------:|--------|
+| > 6 | CROSS (dirt frame) |
+| > 9 | CROSS (asphalt frame) |
 
 ---
 
-## スプライト
+## Sprites
 
-| アセット | フレーム |
-|----------|----------|
-| `DefineSprite_702_mcRoad` | `frame = dir*3 + style + 1`（1–6） |
-| `DefineSprite_705` | CROSS: 土=`1_v00` / 舗装=`2_v00` |
+| Asset | Frames |
+|-------|--------|
+| `DefineSprite_702_mcRoad` | `frame = dir*3 + style + 1` (1–6) |
+| `DefineSprite_705` | CROSS dirt=`1_v00` / pave=`2_v00` |
 
-描画:
+Draw:
 
-- **1 スクエア辺 = 1 スタンプ**（セル単位 autotile ではない）
-- 足元: スクエア SE + `roadGrassLift`（8px）
-- 隣接同軸への `axisOverlapNudge`（pull=0.1）
-- 台地ダイヤモンドへ clip（道路 expand 0.22 / CROSS 0.12）
+- One stamp per square edge (not per-cell autotile)
+- Foot: square SE + `roadGrassLift` (8px)
+- `axisOverlapNudge` toward neighbor same-axis (pull=0.1)
+- Clip to plate diamond (expand 0.22 / CROSS 0.12)
 
-Storybook ラベル: `web/src/catalog/roadDiamondLayouts.ts`
-
----
-
-## 制約・既知の見た目
-
-| 制約 | 内容 |
-|------|------|
-| Peon | 道路なし |
-| 軸の非対称 | 北／西辺に印を付けるため、島の南端・東端には論理道路セルが付きにくい（原作と同じ） |
-| 北はみ出し | 未 clip の 702 は空へ伸びうる → **台地 clip 必須** |
-| ファサード | 道路は floor パス（建物より先）。胴を横切らない |
+Storybook: `web/src/catalog/roadDiamondLayouts.ts`
 
 ---
 
-## 参照実装
+## Constraints
 
-| 話題 | パス |
-|------|------|
-| 計画 | `api/internal/render/layout.go` |
-| 描画 | `api/internal/render/map_pipeline.go` |
-| ピック | `api/internal/render/atlas.go`（`PickRoadKey` / `PickRoadCrossKey`） |
+| Constraint | Detail |
+|------------|--------|
+| roadless town | no roads |
+| Axis asymmetry | north/west marks → south/east rim often lacks logical road cells (same as original) |
+| North overhang | unclipped 702 can spill into sky → plate clip required |
+| Facade | roads on floor pass (before buildings); do not cross mid-body |
+
+---
+
+## Code
+
+| Topic | Path |
+|-------|------|
+| Plan | `layout.go` |
+| Draw | `map_pipeline.go` |
+| Pick | `atlas.go` (`PickRoadKey` / `PickRoadCrossKey`) |

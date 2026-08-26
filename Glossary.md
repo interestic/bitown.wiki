@@ -1,5 +1,7 @@
 # Glossary
 
+**Language:** English · [[Glossary-ja|日本語]]
+
 Canonical names for bitown. Use these words in docs, issues, and discussion. One meaning, one word.
 
 Detail specs: [[Map-Rendering]] · [[Placement]] · [[Roads]] · [[Growth-and-Catalog]] · [[Sectors]]

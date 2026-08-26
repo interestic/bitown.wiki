@@ -1,50 +1,65 @@
 # bitown Wiki
 
-**bitown** は、ブログやサイトのサイドバーに置くアイソメの小さな街。訪問者がクリックするたびに街が育つ。Flash 時代の [MyMiniCity / Miniville](http://miniville.fr/) を、Flash なしの現代 Web として再発明するプロジェクト。
+**bitown** is an embeddable isometric city for blogs and sidebars. Each visitor click helps the city grow. A modern, Flash-free revival of [MyMiniCity / Miniville](http://miniville.fr/).
+
+**Language:** English · [[Home-ja|日本語]]
 
 ---
 
-## ページ一覧
+## Pages (English)
+
+| Page | Contents |
+|------|----------|
+| [[Home]] | This page |
+| [[Glossary]] | Canonical terms (one meaning per word) |
+| [[Architecture]] | Stack, layout, cost |
+| [[Local-Dev]] | Local setup and Makefile |
+| [[API-Reference]] | REST endpoints |
+| [[Map-Rendering]] | Geometry, roadless / arterial, pipeline, lift |
+| [[Roads]] | Arterial planning, styles, CROSS |
+| [[Placement]] | Square density, lots, zones, farm |
+| [[Growth-and-Catalog]] | Building band, tier, unlock, catalog |
+| [[Sectors]] | Sector unlock, support, map effects |
+
+## Pages (日本語)
 
 | ページ | 内容 |
 |--------|------|
-| [[Home]] | このページ |
-| [[Glossary]] | Glossary (canonical English terms) |
-| [[Architecture]] | スタック・アーキテクチャ・ディレクトリ構成 |
-| [[Local-Dev]] | ローカル開発環境のセットアップ・Makefile コマンド |
-| [[API-Reference]] | REST API エンドポイント一覧 |
-| [[Map-Rendering]] | 地図幾何・roadless / arterial・描画パイプライン・lift |
-| [[Roads]] | 疎な道路計画・スタイル・CROSS・スタンプ制約 |
-| [[Placement]] | square density・ロット・ゾーン・farm |
-| [[Growth-and-Catalog]] | building band・tier・unlock・カタログ |
-| [[Sectors]] | sector unlock・support・地図への効き方 |
+| [[Home-ja]] | トップ |
+| [[Glossary-ja]] | 用語集 |
+| [[Architecture-ja]] | アーキテクチャ |
+| [[Local-Dev-ja]] | ローカル開発 |
+| [[API-Reference-ja]] | API リファレンス |
+| [[Map-Rendering-ja]] | 地図描画 |
+| [[Roads-ja]] | 道路 |
+| [[Placement-ja]] | 配置 |
+| [[Growth-and-Catalog-ja]] | 成長とカタログ |
+| [[Sectors-ja]] | セクター |
 
 ---
 
-## 仕様の読み方
+## How to read the map specs
 
-Names follow [[Glossary]] (English: population, square density, roadless town, hut foot, …). One meaning per word.
+Use [[Glossary]] names in discussion. Map layers:
 
-地図の仕様は次の順で分かれています。
+1. Geometry / pipeline → [[Map-Rendering]]
+2. Roads → [[Roads]]
+3. Placement → [[Placement]]
+4. Catalog / growth → [[Growth-and-Catalog]]
+5. Sector unlock → [[Sectors]]
 
-1. **幾何・パイプライン** → [[Map-Rendering]]
-2. **道路の有無と見た目** → [[Roads]]
-3. **どこに何を置くか** → [[Placement]]
-4. **どのスプライトが候補か** → [[Growth-and-Catalog]]
-5. **訪問者が選べるセクター解放** → [[Sectors]]
-
-数値やアルゴリズムの参照先はリポジトリの `api/internal/render/` と `assets/sprites-v1/buildings.json` です。Wiki はその要約です。
+Source of truth for numbers: `api/internal/render/` and `assets/sprites-v1/buildings.json`. The wiki is a summary.
 
 ---
 
-## ステータス
+## Status
 
-🚧 **Phase 1 — プロトタイプ開発中**
+🚧 **Phase 1 — prototype**
 
 | | |
 |---|---|
-| コードライセンス | MIT |
-| アセットライセンス (`assets/sprites-v1/`) | CC BY-NC-SA 4.0（Motion Twin 公式アーカイブ由来） |
-| スタック | Go · PostgreSQL 16 · Valkey · Next.js · PixiJS |
-| インフラ | AWS Lightsail $5/mo + CloudFront + S3 |
-| リポジトリ | https://github.com/interestic/bitown |
+| Code license | MIT |
+| Asset license (`assets/sprites-v1/`) | CC BY-NC-SA 4.0 (Motion Twin archive) |
+| Stack | Go · PostgreSQL 16 · Valkey · Next.js · PixiJS |
+| Infra | AWS Lightsail $5/mo + CloudFront + S3 |
+| Repository | https://github.com/interestic/bitown |

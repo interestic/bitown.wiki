@@ -1,16 +1,18 @@
 # Local Dev
 
+**Language:** English · [[Local-Dev-ja|日本語]]
+
 Canonical names: [[Glossary]].
 
-## 必要なもの
+## Requirements
 
 - Docker Desktop
-- Go 1.25+（ローカルビルド用）
+- Go 1.25+ (local builds)
 - make
 
 ---
 
-## セットアップ
+## Setup
 
 ```bash
 git clone https://github.com/interestic/bitown.git
@@ -19,46 +21,45 @@ cp .env.example .env
 make up
 ```
 
-初回は Docker イメージのビルドがあるため数分かかる。  
-`make logs` でコンテナのログをリアルタイム確認できる。
+First run builds images (a few minutes). Use `make logs` to follow container logs.
 
 ---
 
-## Makefile コマンド一覧
+## Makefile
 
-| コマンド | 内容 |
-|---------|------|
-| `make up` | コンテナを起動（ビルド込み） |
-| `make down` | コンテナを停止・削除 |
-| `make logs` | 全コンテナのログをフォロー |
-| `make logs-api` | Go API のログのみフォロー |
-| `make ps` | コンテナの稼働状態を確認 |
-| `make db` | psql で PostgreSQL に接続 |
-| `make redis` | valkey-cli で Redis に接続 |
-| `make migrate` | マイグレーションを手動実行 |
-| `make build` | Go バイナリをローカルビルド（linux/amd64） |
-| `make test` | Go テスト実行 |
-| `make lint` | golangci-lint 実行 |
-| `make seed` | `testcity1`〜`testcity10` を一括作成（レイアウト比較用） |
-| `make health` | ヘルスチェック |
-| `make city-create` | テスト都市を作成 |
-| `make city-get` | 既定 slug（`TEST_SLUG=testcity1`）を取得 |
-| `make city-support` | pop に visites を送る |
-| `make badge` | SVG バッジを取得して表示 |
+| Command | What it does |
+|---------|--------------|
+| `make up` | Start containers (with build) |
+| `make down` | Stop and remove containers |
+| `make logs` | Follow all logs |
+| `make logs-api` | Follow Go API logs |
+| `make ps` | Container status |
+| `make db` | psql |
+| `make redis` | valkey-cli |
+| `make migrate` | Run migrations |
+| `make build` | Local Go binary (linux/amd64) |
+| `make test` | Go tests |
+| `make lint` | golangci-lint |
+| `make seed` | Create `testcity1`…`testcity10` for layout compares |
+| `make health` | Health check |
+| `make city-create` | Create a test city |
+| `make city-get` | Get default slug (`TEST_SLUG=testcity1`) |
+| `make city-support` | Send support to `pop` |
+| `make badge` | Fetch SVG badge |
 
-`make seed` は同一育成パラメータで **slug 違いの地図**を見比べるための都市を用意する。レイアウト乱数はパスの `{slug}` 由来で、クエリの `?slug=` は効かない。
+`make seed` creates cities so you can compare maps with the same growth params but different `slug` seeds. Layout RNG comes from the path `{slug}`; query `?slug=` is ignored.
 
 ```bash
-# 例: 同じ pop/ind/… で testcity1 と testcity2 を比較（DEBUG_MODE=true）
+# Same pop/ind/…, different slug (DEBUG_MODE=true)
 open "http://localhost:8080/api/cities/testcity1/map.png?pop=40&ind=130&com=150&env=110&sec=100"
 open "http://localhost:8080/api/cities/testcity2/map.png?pop=40&ind=130&com=150&env=110&sec=100"
 ```
 
 ---
 
-## Next.js（Web フロントエンド）
+## Next.js frontend
 
-Next.js は Docker 外で直接起動することを推奨（HMR が速い）。
+Prefer running Next.js outside Docker (faster HMR):
 
 ```bash
 make frontend-dev
@@ -68,41 +69,32 @@ make frontend-dev
 
 ---
 
-## DB 直接操作
+## Database
 
 ```bash
 make db
-# psql が起動する
 
-# テーブル確認
 \dt
-
-# 都市一覧
 SELECT slug, name, pop FROM cities ORDER BY pop DESC;
-
-# visites ログ確認
 SELECT * FROM visites_log ORDER BY created_at DESC LIMIT 20;
 ```
 
 ---
 
-## よくあるトラブル
+## Troubleshooting
 
-**API が起動しない**
+**API will not start**
+
 ```bash
-make logs-api  # エラーメッセージを確認
+make logs-api
 ```
 
-**DB が初期化されない**
+**DB not initialized**
+
 ```bash
 make down
-docker volume rm bitown_pg_data  # ボリュームを削除して再作成
+docker volume rm bitown_pg_data
 make up
 ```
 
-**ポートが競合する**
-- 5432: PostgreSQL
-- 6379: Valkey
-- 8080: Go API
-
-ローカルで同ポートを使用しているプロセスを停止してから `make up`。
+**Port conflict:** 5432 PostgreSQL, 6379 Valkey, 8080 Go API — free the port, then `make up`.
